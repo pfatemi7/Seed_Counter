@@ -1,0 +1,18 @@
+# Arduino
+*.hex
+*.elf
+*.bin
+build/
+*.cache
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
