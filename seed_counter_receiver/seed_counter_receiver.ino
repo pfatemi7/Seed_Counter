@@ -1,6 +1,13 @@
 #define HELTEC_POWER_BUTTON
 #include <heltec_unofficial.h>
 
+// Set to 1 when compiling for Heltec WiFi LoRa 32 V4.
+#define HELTEC_V4_BOARD 1
+
+#if HELTEC_V4_BOARD
+#include "../heltec_v4_pa.h"
+#endif
+
 // --------------------- LoRa Settings (MUST MATCH TX) ------------------
 static const float   LORA_FREQ_MHZ = 916.0;
 static const float   LORA_BW_KHZ   = 125.0;
@@ -76,6 +83,12 @@ void setup() {
 
   Serial.begin(115200);
   delay(200);
+
+#if HELTEC_V4_BOARD
+  // Enable V4 external PA path before SX1262 init.
+  heltec_v4_pa_init();
+  Serial.println("Heltec V4 PA enabled");
+#endif
 
   // Quick OLED sanity
   drawScreen();

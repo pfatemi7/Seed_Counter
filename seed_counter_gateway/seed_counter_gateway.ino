@@ -1,12 +1,23 @@
 #define HELTEC_POWER_BUTTON
 #include <heltec_unofficial.h>
 
+// Set to 1 when compiling for Heltec WiFi LoRa 32 V4.
+#define HELTEC_V4_BOARD 1
+
+#if HELTEC_V4_BOARD
+#include "../heltec_v4_pa.h"
+#endif
+
 // --------------------- ADC / Sensors (Heltec V4) ---------------------
 static const int ADC_CTRL = 37;
 
 static const int N = 5;
 // Receiver board S1..S5 wired to these ADC pins:
 static const int aPins[N] = {2, 3, 4, 5, 6};
+
+#if HELTEC_V4_BOARD
+#warning "Heltec V4 PA uses GPIO2. If S1 is wired to GPIO2, move it to a different ADC pin."
+#endif
 
 // Calibration
 static const int CAL_SAMPLES = 30;             // a bit faster boot
@@ -70,6 +81,12 @@ void setup() {
   heltec_setup();
   Serial.begin(115200);
   delay(300);
+
+#if HELTEC_V4_BOARD
+  // Enable V4 external PA path before SX1262 init for proper TX range.
+  heltec_v4_pa_init();
+  Serial.println("Heltec V4 PA enabled");
+#endif
 
   // Enable ADC block on Heltec V4
   pinMode(ADC_CTRL, OUTPUT);
